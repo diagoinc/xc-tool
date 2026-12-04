@@ -51,8 +51,11 @@ async def env(tmp_path):
 async def test_discover_configured_device(env):
     mgr, make_sim = env
     port_in, port_out = free_ports(2)
-    await make_sim(mac="00:08:DC:75:79:8E", controller_id="LOBBY",
-                   settings={"PORTIN": str(port_in), "PORTOUT": str(port_out)})
+    await make_sim(
+        mac="00:08:DC:75:79:8E",
+        controller_id="LOBBY",
+        settings={"PORTIN": str(port_in), "PORTOUT": str(port_out)},
+    )
 
     found = await mgr.discover(send_port=port_in, listen_port=port_out, duration=0.4)
 
@@ -67,8 +70,10 @@ async def test_discover_configured_device(env):
 async def test_discover_without_prefix_gets_mac_by_query(env):
     mgr, make_sim = env
     port_in, port_out = free_ports(2)
-    await make_sim(mac="02:00:00:00:00:01",
-                   settings={"PORTIN": str(port_in), "PORTOUT": str(port_out), "PREFIX": "NO"})
+    await make_sim(
+        mac="02:00:00:00:00:01",
+        settings={"PORTIN": str(port_in), "PORTOUT": str(port_out), "PREFIX": "NO"},
+    )
 
     [dev] = await mgr.discover(send_port=port_in, listen_port=port_out, duration=0.4)
 
@@ -79,10 +84,16 @@ async def test_discover_without_prefix_gets_mac_by_query(env):
 async def test_rediscovery_merges_with_cached_entry(env):
     mgr, make_sim = env
     port_in, port_out = free_ports(2)
-    cached = mgr.store.add(Device(mac="00:08:DC:75:79:8E", controller_id="OLDNAME",
-                                  ip="10.9.9.9", port_in=1, port_out=2))
-    await make_sim(mac="00:08:DC:75:79:8E", controller_id="NEWNAME",
-                   settings={"PORTIN": str(port_in), "PORTOUT": str(port_out), "PREFIX": "NO"})
+    cached = mgr.store.add(
+        Device(
+            mac="00:08:DC:75:79:8E", controller_id="OLDNAME", ip="10.9.9.9", port_in=1, port_out=2
+        )
+    )
+    await make_sim(
+        mac="00:08:DC:75:79:8E",
+        controller_id="NEWNAME",
+        settings={"PORTIN": str(port_in), "PORTOUT": str(port_out), "PREFIX": "NO"},
+    )
 
     await mgr.discover(send_port=port_in, listen_port=port_out, duration=0.4)
 
@@ -94,8 +105,11 @@ async def test_rediscovery_merges_with_cached_entry(env):
 async def test_config_port_change_updates_entry(env):
     mgr, make_sim = env
     port_in, port_out, new_in, new_out = free_ports(4)
-    sim = await make_sim(mac="00:08:DC:75:79:8E", controller_id="LOBBY",
-                         settings={"PORTIN": str(port_in), "PORTOUT": str(port_out)})
+    sim = await make_sim(
+        mac="00:08:DC:75:79:8E",
+        controller_id="LOBBY",
+        settings={"PORTIN": str(port_in), "PORTOUT": str(port_out)},
+    )
     [dev] = await mgr.discover(send_port=port_in, listen_port=port_out, duration=0.4)
 
     result = await mgr.apply_config(
@@ -121,8 +135,9 @@ async def test_config_port_change_updates_entry(env):
 async def test_config_initiate_marks_unsaved_and_fixed_ip_moves_entry(env):
     mgr, make_sim = env
     port_in, port_out = free_ports(2)
-    await make_sim(mac="00:08:DC:75:79:8E",
-                   settings={"PORTIN": str(port_in), "PORTOUT": str(port_out)})
+    await make_sim(
+        mac="00:08:DC:75:79:8E", settings={"PORTIN": str(port_in), "PORTOUT": str(port_out)}
+    )
     [dev] = await mgr.discover(send_port=port_in, listen_port=port_out, duration=0.4)
 
     result = await mgr.apply_config(dev, {"MODE": "FIXEDIP", "FIXEDIP": "10.1.2.3"}, save=False)
@@ -134,8 +149,9 @@ async def test_config_initiate_marks_unsaved_and_fixed_ip_moves_entry(env):
 async def test_dhcp_switch_needs_rediscovery(env):
     mgr, make_sim = env
     port_in, port_out = free_ports(2)
-    await make_sim(mac="00:08:DC:75:79:8E",
-                   settings={"PORTIN": str(port_in), "PORTOUT": str(port_out)})
+    await make_sim(
+        mac="00:08:DC:75:79:8E", settings={"PORTIN": str(port_in), "PORTOUT": str(port_out)}
+    )
     [dev] = await mgr.discover(send_port=port_in, listen_port=port_out, duration=0.4)
 
     result = await mgr.apply_config(dev, {"MODE": "DHCP"}, save=True)
@@ -153,8 +169,9 @@ async def test_dhcp_switch_needs_rediscovery(env):
 async def test_blink(env):
     mgr, make_sim = env
     port_in, port_out = free_ports(2)
-    sim = await make_sim(mac="00:08:DC:75:79:8E",
-                         settings={"PORTIN": str(port_in), "PORTOUT": str(port_out)})
+    sim = await make_sim(
+        mac="00:08:DC:75:79:8E", settings={"PORTIN": str(port_in), "PORTOUT": str(port_out)}
+    )
     [dev] = await mgr.discover(send_port=port_in, listen_port=port_out, duration=0.4)
 
     assert mgr.blink(dev)
@@ -165,8 +182,11 @@ async def test_blink(env):
 async def test_nack_is_reported(env):
     mgr, make_sim = env
     port_in, port_out = free_ports(2)
-    sim = await make_sim(mac="00:08:DC:75:79:8E", controller_id="LOBBY",
-                         settings={"PORTIN": str(port_in), "PORTOUT": str(port_out)})
+    sim = await make_sim(
+        mac="00:08:DC:75:79:8E",
+        controller_id="LOBBY",
+        settings={"PORTIN": str(port_in), "PORTOUT": str(port_out)},
+    )
     [dev] = await mgr.discover(send_port=port_in, listen_port=port_out, duration=0.4)
     sim.handle = lambda body: False  # reject everything
 
@@ -179,8 +199,11 @@ async def test_nack_is_reported(env):
 async def test_discovery_queries_runtime_and_configured(env):
     mgr, make_sim = env
     port_in, port_out = free_ports(2)
-    await make_sim(mac="00:08:DC:75:79:8E", controller_id="LOBBY",
-                   settings={"PORTIN": str(port_in), "PORTOUT": str(port_out)})
+    await make_sim(
+        mac="00:08:DC:75:79:8E",
+        controller_id="LOBBY",
+        settings={"PORTIN": str(port_in), "PORTOUT": str(port_out)},
+    )
 
     [dev] = await mgr.discover(send_port=port_in, listen_port=port_out, duration=0.4)
 
@@ -193,8 +216,11 @@ async def test_discovery_queries_runtime_and_configured(env):
 async def test_behaviour_settings_update_id_and_toid_prefix(env):
     mgr, make_sim = env
     port_in, port_out = free_ports(2)
-    sim = await make_sim(mac="00:08:DC:75:79:8E", controller_id="LOBBY",
-                         settings={"PORTIN": str(port_in), "PORTOUT": str(port_out)})
+    sim = await make_sim(
+        mac="00:08:DC:75:79:8E",
+        controller_id="LOBBY",
+        settings={"PORTIN": str(port_in), "PORTOUT": str(port_out)},
+    )
     [dev] = await mgr.discover(send_port=port_in, listen_port=port_out, duration=0.4)
 
     result = await mgr.apply_config(
@@ -215,8 +241,11 @@ async def test_behaviour_settings_update_id_and_toid_prefix(env):
 async def test_reset_returns_entry_to_defaults(env, factory):
     mgr, make_sim = env
     port_in, port_out = free_ports(2)
-    sim = await make_sim(mac="00:08:DC:75:79:8E", controller_id="LOBBY",
-                         settings={"PORTIN": str(port_in), "PORTOUT": str(port_out)})
+    sim = await make_sim(
+        mac="00:08:DC:75:79:8E",
+        controller_id="LOBBY",
+        settings={"PORTIN": str(port_in), "PORTOUT": str(port_out)},
+    )
     sim.reboot_time = 0.2
     [dev] = await mgr.discover(send_port=port_in, listen_port=port_out, duration=0.4)
     dev.known = {"PORTIN": str(port_in), "ID": "LOBBY", "ACK": "ECHO"}

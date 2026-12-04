@@ -7,12 +7,16 @@ from xc_tool.protocol import ConfigError
 @pytest.mark.parametrize(
     ("raw", "from_id", "index", "address", "payload"),
     [
-        (b"FROMID=00:08:DC:75:79:8E:N000B[IP=192.168.1.171]\r\n", "00:08:DC:75:79:8E", None,
-         "N000B", "IP=192.168.1.171"),
+        (
+            b"FROMID=00:08:DC:75:79:8E:N000B[IP=192.168.1.171]\r\n",
+            "00:08:DC:75:79:8E",
+            None,
+            "N000B",
+            "IP=192.168.1.171",
+        ),
         (b"FROMID=LOBBY:N000B[PORTIN=5000]", "LOBBY", None, "N000B", "PORTIN=5000"),
         (b"N000B[IP=192.168.1.171]\x00", None, None, "N000B", "IP=192.168.1.171"),
-        (b"#00001:FROMID=LOBBY:N000B[IP=192.168.1.171]@>", "LOBBY", 1, "N000B",
-         "IP=192.168.1.171"),
+        (b"#00001:FROMID=LOBBY:N000B[IP=192.168.1.171]@>", "LOBBY", 1, "N000B", "IP=192.168.1.171"),
         (b"#00012:X001B[Dz=XX]\r", None, 12, "X001B", "Dz=XX"),
         (b"FROMID=UNIT1:X001B[Dz=03]", "UNIT1", None, "X001B", "Dz=03"),
         (b"FROMID=A:B:N000B[ACK]", "A:B", None, "N000B", "ACK"),

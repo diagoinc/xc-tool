@@ -138,8 +138,12 @@ class DeviceStore:
                     return d
         if ip:
             for d in devs:
-                if d.ip == ip and compatible(d) and (
-                    not controller_id or not d.controller_id or d.controller_id == controller_id
+                if (
+                    d.ip == ip
+                    and compatible(d)
+                    and (
+                        not controller_id or not d.controller_id or d.controller_id == controller_id
+                    )
                 ):
                     return d
         return None

@@ -11,8 +11,16 @@ def test_cache_path_respects_xdg(monkeypatch, tmp_path):
 def test_roundtrip_excludes_runtime_state(tmp_path):
     path = tmp_path / "sub" / "devices.json"
     store = DeviceStore(path)
-    dev = store.add(Device(mac="00:08:DC:75:79:8E", controller_id="LOBBY", ip="10.0.0.5",
-                           port_in=5071, port_out=5171, known={"PORTIN": "5071"}))
+    dev = store.add(
+        Device(
+            mac="00:08:DC:75:79:8E",
+            controller_id="LOBBY",
+            ip="10.0.0.5",
+            port_in=5071,
+            port_out=5171,
+            known={"PORTIN": "5071"},
+        )
+    )
     dev.seen_this_session = dev.is_new = True
     store.save()
 

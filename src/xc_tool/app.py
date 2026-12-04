@@ -76,35 +76,65 @@ class Setting:
 
 
 TERMINATION_OPTIONS = (
-    ("none", "NONE"), ("0x00", "00"), ("CR", "CR"), ("LF", "LF"), ("CR+LF", "CRLF"),
+    ("none", "NONE"),
+    ("0x00", "00"),
+    ("CR", "CR"),
+    ("LF", "LF"),
+    ("CR+LF", "CRLF"),
     ("custom…", "CUSTOM"),
 )
 
 # Grouped and named as in sections 3.2 and 3.3 of the manual.
 SECTIONS: tuple[tuple[str, tuple[Setting, ...]], ...] = (
-    ("UDP and Network settings", (
-        Setting("MODE", "IP mode", (("DHCP", "DHCP"), ("Fixed IP", "FIXEDIP"))),
-        Setting("FIXEDIP", "Fixed IP", placeholder="e.g. 192.168.1.172",
-                validate=protocol.validate_ip),
-        Setting("SUBNETMASK", "Subnet mask", placeholder="e.g. 255.255.255.0",
-                validate=protocol.validate_netmask),
-        Setting("PORTIN", "Incoming port", validate=_port, max_length=5),
-        Setting("PORTOUT", "Outgoing port", validate=_port, max_length=5),
-        Setting("DESTIP", "Destination IP", placeholder="IP or BROADCAST", validate=_dest),
-        Setting("TERMINATION", "Message termination", TERMINATION_OPTIONS),
-    )),
-    ("Controller behaviour", (
-        Setting("PREFIX", "Outgoing message prefix",
-                (("Controller ID", "ID"), ("None", "NO"))),
-        Setting("REQUIREID", "Incoming command prefix",
-                (("Not required", "NO"), ("Required", "YES"))),
-        Setting("ID", "Controller ID", placeholder="1–24 characters",
-                validate=protocol.validate_controller_id, max_length=24),
-        Setting("ACK", "Acknowledgement",
-                (("On (ACK reply)", "ON"), ("Echo", "ECHO"), ("Off", "OFF"))),
-        Setting("STARTUPMESSAGE", "Startup message", (("Identification", "ID"), ("None", "NO"))),
-        Setting("INDEXNR", "Index prefix", (("On", "ON"), ("Off", "OFF"))),
-    )),
+    (
+        "UDP and Network settings",
+        (
+            Setting("MODE", "IP mode", (("DHCP", "DHCP"), ("Fixed IP", "FIXEDIP"))),
+            Setting(
+                "FIXEDIP",
+                "Fixed IP",
+                placeholder="e.g. 192.168.1.172",
+                validate=protocol.validate_ip,
+            ),
+            Setting(
+                "SUBNETMASK",
+                "Subnet mask",
+                placeholder="e.g. 255.255.255.0",
+                validate=protocol.validate_netmask,
+            ),
+            Setting("PORTIN", "Incoming port", validate=_port, max_length=5),
+            Setting("PORTOUT", "Outgoing port", validate=_port, max_length=5),
+            Setting("DESTIP", "Destination IP", placeholder="IP or BROADCAST", validate=_dest),
+            Setting("TERMINATION", "Message termination", TERMINATION_OPTIONS),
+        ),
+    ),
+    (
+        "Controller behaviour",
+        (
+            Setting("PREFIX", "Outgoing message prefix", (("Controller ID", "ID"), ("None", "NO"))),
+            Setting(
+                "REQUIREID",
+                "Incoming command prefix",
+                (("Not required", "NO"), ("Required", "YES")),
+            ),
+            Setting(
+                "ID",
+                "Controller ID",
+                placeholder="1–24 characters",
+                validate=protocol.validate_controller_id,
+                max_length=24,
+            ),
+            Setting(
+                "ACK",
+                "Acknowledgement",
+                (("On (ACK reply)", "ON"), ("Echo", "ECHO"), ("Off", "OFF")),
+            ),
+            Setting(
+                "STARTUPMESSAGE", "Startup message", (("Identification", "ID"), ("None", "NO"))
+            ),
+            Setting("INDEXNR", "Index prefix", (("On", "ON"), ("Off", "OFF"))),
+        ),
+    ),
 )
 SETTINGS = {s.key: s for _, settings in SECTIONS for s in settings}
 
@@ -123,8 +153,9 @@ def ack_summary(result: ConfigResult) -> str:
 class ConfirmScreen(ModalScreen[bool]):
     BINDINGS = [Binding("escape", "dismiss(False)", "Cancel")]
 
-    def __init__(self, title: str, message: str, confirm: str = "OK",
-                 variant: str = "warning") -> None:
+    def __init__(
+        self, title: str, message: str, confirm: str = "OK", variant: str = "warning"
+    ) -> None:
         super().__init__()
         self.title_text = title
         self.message = message
@@ -167,9 +198,14 @@ class DiscoverScreen(ModalScreen[tuple[int, int, str] | None]):
                 yield Label("controller's outgoing port", classes="hint")
                 yield Label("Identify")
                 yield Select(
-                    [("all controllers", "ALL"), ("unconfigured only", "DEFAULT"),
-                     ("configured only", "CONFIGURED")],
-                    value="ALL", allow_blank=False, id="scope",
+                    [
+                        ("all controllers", "ALL"),
+                        ("unconfigured only", "DEFAULT"),
+                        ("configured only", "CONFIGURED"),
+                    ],
+                    value="ALL",
+                    allow_blank=False,
+                    id="scope",
                 )
             yield Label("", id="error", classes="error")
             with Horizontal(classes="buttons"):
@@ -266,7 +302,8 @@ class DeviceScreen(ModalScreen[None]):
             "port_out": f"{dev.port_out} (this tool listens here)",
             "state": state,
             "configured": {True: "yes", False: "no (factory default)", None: "unknown"}[
-                dev.configured],
+                dev.configured
+            ],
             "runtime": format_runtime(dev),
             "commands": f"TOID={dev.controller_id}:" if dev.to_id else "none",
             "first_seen": timestamp(dev.first_seen),
@@ -274,13 +311,16 @@ class DeviceScreen(ModalScreen[None]):
         }
         for key, value in values.items():
             self.query_one(f"#v-{key}", Static).update(
-                value if isinstance(value, Text) else Text(value))
+                value if isinstance(value, Text) else Text(value)
+            )
         known = [
             f"{SETTINGS[k].label}: {SETTINGS[k].display(dev.known[k])}"
-            for k in CONFIG_KEYS if k in dev.known
+            for k in CONFIG_KEYS
+            if k in dev.known
         ]
         self.query_one("#known", Static).update(
-            Text("\n".join(known)) if known else Text("none", style="dim"))
+            Text("\n".join(known)) if known else Text("none", style="dim")
+        )
         for button in ("configure", "blink", "network-reset", "factory-reset", "refresh"):
             self.query_one(f"#{button}", Button).disabled = not dev.ip
 
@@ -313,7 +353,8 @@ class DeviceScreen(ModalScreen[None]):
     def _reset(self, event: Button.Pressed) -> None:
         factory = event.button.id == "factory-reset"
         what = (
-            "all settings, including the controller ID," if factory
+            "all settings, including the controller ID,"
+            if factory
             else "all network and communication settings (the controller ID is kept)"
         )
         message = (
@@ -380,8 +421,11 @@ class ConfigScreen(ModalScreen[tuple[dict[str, str], bool] | None]):
                                 with Horizontal(classes="quick-fill"):
                                     yield Button("Broadcast", id="dest-broadcast", compact=True)
                                     if self.my_ip:
-                                        yield Button(f"This machine ({self.my_ip})",
-                                                     id="dest-me", compact=True)
+                                        yield Button(
+                                            f"This machine ({self.my_ip})",
+                                            id="dest-me",
+                                            compact=True,
+                                        )
             yield Label("", id="error", classes="error")
             with Horizontal(classes="buttons"):
                 yield Button("Save", variant="primary", id="save")
@@ -396,14 +440,16 @@ class ConfigScreen(ModalScreen[tuple[dict[str, str], bool] | None]):
         if s.key == "TERMINATION":
             with Horizontal(classes="inline"):
                 yield Select(s.options, prompt="(unchanged)", id=s.key)
-                yield Input(id="TERMINATION-custom", placeholder="1–2 chars", max_length=3,
-                            disabled=True)
+                yield Input(
+                    id="TERMINATION-custom", placeholder="1–2 chars", max_length=3, disabled=True
+                )
         elif s.options:
             yield Select(s.options, prompt="(unchanged)", id=s.key)
         elif s.max_length == 5:
             current = self.dev.port_in if s.key == "PORTIN" else self.dev.port_out
-            yield Input(id=s.key, placeholder=str(current), restrict=r"\d*", max_length=5,
-                        classes="port")
+            yield Input(
+                id=s.key, placeholder=str(current), restrict=r"\d*", max_length=5, classes="port"
+            )
         else:
             yield Input(id=s.key, placeholder=s.placeholder, max_length=s.max_length)
 
@@ -458,8 +504,9 @@ class ConfigScreen(ModalScreen[tuple[dict[str, str], bool] | None]):
 
     def effective_id(self, changes: dict[str, str]) -> str | None:
         dev = self.dev
-        return changes.get("ID") or dev.controller_id or (
-            dev.mac if dev.configured is False else None)
+        return (
+            changes.get("ID") or dev.controller_id or (dev.mac if dev.configured is False else None)
+        )
 
     def risks(self, changes: dict[str, str]) -> list[str]:
         """Changes that may make the controller unreachable from this machine."""
@@ -573,7 +620,9 @@ class XCApp(App):
         super().__init__()
         self.store = store
         self.manager = XCManager(
-            store, on_log=self._on_log, on_change=self._on_change,
+            store,
+            on_log=self._on_log,
+            on_change=self._on_change,
             send_termination=send_termination,
         )
         self._row_uids: list[str] = []
@@ -589,7 +638,13 @@ class XCApp(App):
     async def on_mount(self) -> None:
         table = self.query_one(DataTable)
         table.add_columns(
-            "State", "Controller ID", "MAC", "IP address", "Send to", "Listen on", "Last seen",
+            "State",
+            "Controller ID",
+            "MAC",
+            "IP address",
+            "Send to",
+            "Listen on",
+            "Last seen",
             "Notes",
         )
         await self.manager.start()
@@ -751,8 +806,10 @@ class XCApp(App):
             self.notify(str(exc), severity="error")
             return
         self._update_subtitle()
-        self.notify(f"Sent {result.sent[0]} ({ack_summary(result)})",
-                    severity="error" if result.nacks else "information")
+        self.notify(
+            f"Sent {result.sent[0]} ({ack_summary(result)})",
+            severity="error" if result.nacks else "information",
+        )
         for warning in result.warnings:
             self.notify(warning, severity="warning", timeout=10)
 
@@ -766,8 +823,10 @@ class XCApp(App):
         if dev is None:
             return
         ok = await self.manager.ping(dev)
-        self.notify(f"{dev.label}: {'replied' if ok else 'no reply'}",
-                    severity="information" if ok else "warning")
+        self.notify(
+            f"{dev.label}: {'replied' if ok else 'no reply'}",
+            severity="information" if ok else "warning",
+        )
 
     def blink(self, dev: Device) -> None:
         if self.manager.blink(dev):
@@ -786,17 +845,21 @@ class XCApp(App):
             if ok:
                 self.manager.remove(dev.uid)
 
-        self.push_screen(ConfirmScreen("Remove device", f"Remove {dev.label} from the list?",
-                                       "Remove"), done)
+        self.push_screen(
+            ConfirmScreen("Remove device", f"Remove {dev.label} from the list?", "Remove"), done
+        )
 
     def action_clear(self) -> None:
         def done(ok: bool | None) -> None:
             if ok:
                 self.manager.clear()
 
-        self.push_screen(ConfirmScreen("Clear list",
-                                       f"Remove all {len(self.store)} devices from the list?",
-                                       "Clear"), done)
+        self.push_screen(
+            ConfirmScreen(
+                "Clear list", f"Remove all {len(self.store)} devices from the list?", "Clear"
+            ),
+            done,
+        )
 
     def action_toggle_log(self) -> None:
         self.query_one(RichLog).toggle_class("hidden")

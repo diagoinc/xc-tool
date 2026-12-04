@@ -33,9 +33,14 @@ async def open_config(app, pilot) -> ConfigScreen:
 
 async def test_discover_configure_and_reset(tmp_path):
     port_in, port_out, new_in, new_out = free_ports(4)
-    sim = FakeController(mac="00:08:DC:75:79:8E", controller_id="LOBBY", ip=LOOPBACK,
-                         broadcast_addr=LOOPBACK, verbose=False,
-                         settings={"PORTIN": str(port_in), "PORTOUT": str(port_out)})
+    sim = FakeController(
+        mac="00:08:DC:75:79:8E",
+        controller_id="LOBBY",
+        ip=LOOPBACK,
+        broadcast_addr=LOOPBACK,
+        verbose=False,
+        settings={"PORTIN": str(port_in), "PORTOUT": str(port_out)},
+    )
     await sim.start()
     store = DeviceStore(tmp_path / "devices.json")
     app = XCApp(store)

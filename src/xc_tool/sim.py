@@ -171,9 +171,7 @@ class FakeController(asyncio.DatagramProtocol):
             case "INITIATE!" | "SAVE!":
                 asyncio.get_running_loop().call_later(0.6, self._apply)
             case "NETWORKRESET!" | "FACTORYRESET!":
-                asyncio.get_running_loop().call_later(
-                    0.6, self._reset, body == "FACTORYRESET!"
-                )
+                asyncio.get_running_loop().call_later(0.6, self._reset, body == "FACTORYRESET!")
             case _:
                 return False
         return True
