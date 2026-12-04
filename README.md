@@ -113,15 +113,15 @@ The device list is stored in `$XDG_CACHE_HOME/nexmosphere-xc/devices.json` (by d
 ## To do
 
 - Section 3.4 of the manual: start-up commands (record, verify and clear).
-- Shared formatter and linter configuration, so contributors' tools agree: a Prettier config for
-  Markdown (100 columns, prose wrapping) and ruff settings in `pyproject.toml` for Python. The code
-  currently passes `ruff check --line-length 100 --select E,F,W,I,B,UP,SIM`, with no config file.
 
 ## Development
 
 ```bash
 uv run pytest                 # unit tests and end-to-end tests against a simulated controller
 uv run python -m xc_tool.sim --id LOBBY --port-in 5071 --port-out 5171   # a fake controller
+uv run ruff check             # lint Python (rules in pyproject.toml)
+uv run ruff format            # format Python
+npx prettier --write '*.md'   # format Markdown (settings in .prettierrc.json)
 ```
 
 The end-to-end tests bind local UDP ports; in a sandbox this needs local binding to be allowed.
