@@ -6,6 +6,7 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
+from pathlib import Path
 
 from rich.markup import escape
 from rich.text import Text
@@ -17,6 +18,7 @@ from textual.screen import ModalScreen
 from textual.widgets import Button, DataTable, Footer, Header, Input, Label, RichLog, Select, Static
 
 from . import net, protocol
+from .config import Config
 from .manager import CONFIG_KEYS, FACTORY_DEFAULTS, ConfigResult, XCManager
 from .protocol import DEFAULT_PORT, ConfigError
 from .store import Device, DeviceStore
@@ -616,9 +618,16 @@ class XCApp(App):
         Binding("q", "quit", "Quit"),
     ]
 
-    def __init__(self, store: DeviceStore, send_termination: bytes = b"") -> None:
+    def __init__(
+        self,
+        store: DeviceStore,
+        send_termination: bytes = b"",
+        config_path: Path | None = None,
+    ) -> None:
         super().__init__()
         self.store = store
+        self.config_path = config_path  # None: don't load or save the configuration
+        self.config = Config.load(config_path) if config_path else Config()
         self.manager = XCManager(
             store,
             on_log=self._on_log,
@@ -628,6 +637,7 @@ class XCApp(App):
         self._row_uids: list[str] = []
         self._refresh_pending = False
         self._last_override = (DEFAULT_PORT, DEFAULT_PORT)
+        self.startup_notes: list[str] = []  # shown in the log once mounted
 
     def compose(self) -> ComposeResult:
         yield Header()
@@ -636,6 +646,10 @@ class XCApp(App):
         yield Footer()
 
     async def on_mount(self) -> None:
+        if self.config.theme in self.available_themes:
+            self.theme = self.config.theme
+        # Remember the theme picked in the command palette (ctrl+p, "Change theme").
+        self.theme_changed_signal.subscribe(self, self._on_theme_changed)
         table = self.query_one(DataTable)
         table.add_columns(
             "State",
@@ -648,10 +662,21 @@ class XCApp(App):
             "Notes",
         )
         await self.manager.start()
+        for note in self.startup_notes:
+            self._log_info(note)
         self._log_info(f"{len(self.store)} device(s) loaded from {self.store.path}")
         self.refresh_table()
         self.set_interval(5, self.refresh_table)
         self._update_subtitle()
+
+    def _on_theme_changed(self, theme) -> None:
+        if self.config_path is None or theme.name == self.config.theme:
+            return
+        self.config.theme = theme.name
+        try:
+            self.config.save(self.config_path)
+        except OSError as exc:
+            self.notify(f"Cannot save configuration: {exc}", severity="error")
 
     async def action_quit(self) -> None:
         await self.manager.stop()

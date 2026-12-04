@@ -3,20 +3,15 @@
 from __future__ import annotations
 
 import json
-import os
 import time
 import uuid
 from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
 
+from .paths import default_cache_path
 from .protocol import DEFAULT_PORT
 
 SCHEMA_VERSION = 1
-
-
-def default_cache_path() -> Path:
-    base = os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache"
-    return Path(base) / "nexmosphere-xc" / "devices.json"
 
 
 @dataclass

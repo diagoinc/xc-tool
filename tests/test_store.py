@@ -1,11 +1,4 @@
-from xc_tool.store import Device, DeviceStore, default_cache_path
-
-
-def test_cache_path_respects_xdg(monkeypatch, tmp_path):
-    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path))
-    assert default_cache_path() == tmp_path / "nexmosphere-xc" / "devices.json"
-    monkeypatch.delenv("XDG_CACHE_HOME")
-    assert default_cache_path().parts[-3:] == (".cache", "nexmosphere-xc", "devices.json")
+from xc_tool.store import Device, DeviceStore
 
 
 def test_roundtrip_excludes_runtime_state(tmp_path):

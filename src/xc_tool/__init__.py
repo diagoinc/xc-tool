@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import sys
 from pathlib import Path
 
 from .manager import SEND_TERMINATIONS, XCManager
+from .paths import default_cache_path, default_config_path, migrate_legacy_cache
 from .protocol import DEFAULT_PORT
-from .store import DeviceStore, default_cache_path
+from .store import DeviceStore
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -18,6 +20,12 @@ def _parser() -> argparse.ArgumentParser:
         type=Path,
         default=None,
         help=f"device list file (default: {default_cache_path()})",
+    )
+    p.add_argument(
+        "--config",
+        type=Path,
+        default=default_config_path(),
+        help=f"configuration file (default: {default_config_path()})",
     )
     p.add_argument(
         "--send-termination",
@@ -86,9 +94,15 @@ async def _discover(store: DeviceStore, args: argparse.Namespace, termination: b
 
 def main() -> None:
     args = _parser().parse_args()
+    notes = []
+    if args.cache is None and (moved := migrate_legacy_cache(default_cache_path())):
+        notes.append(f"moved the device list from {moved} to {default_cache_path()}")
     store = DeviceStore(args.cache)
     store.load()
     termination = SEND_TERMINATIONS[args.send_termination]
+    if args.command in ("discover", "list"):
+        for note in notes:
+            print(f"xc-tool: {note}", file=sys.stderr)
     if args.command == "discover":
         asyncio.run(_discover(store, args, termination))
     elif args.command == "list":
@@ -96,4 +110,6 @@ def main() -> None:
     else:
         from .app import XCApp
 
-        XCApp(store, termination).run()
+        app = XCApp(store, termination, args.config)
+        app.startup_notes = notes
+        app.run()

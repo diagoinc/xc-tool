@@ -107,12 +107,25 @@ port 5000 while it reboots, for up to two minutes.
 
 ## Device list
 
-The device list is stored in `$XDG_CACHE_HOME/nexmosphere-xc/devices.json` (by default
-`~/.cache/nexmosphere-xc/devices.json`). Use `--cache PATH` to use another file.
+The device list is stored in `$XDG_CACHE_HOME/xc-tool/devices.json` (by default
+`~/.cache/xc-tool/devices.json`). Use `--cache PATH` to use another file. A device list in the
+earlier location, `nexmosphere-xc` instead of `xc-tool`, is moved over on first start.
+
+## Configuration file
+
+Preferences are stored in `$XDG_CONFIG_HOME/xc-tool/config.toml` (by default
+`~/.config/xc-tool/config.toml`). Use `--config PATH` to use another file. So far it holds the
+colour theme, saved when you pick one in the command palette (`ctrl+p`, "Change theme"):
+
+```toml
+theme = "nord"
+```
 
 ## To do
 
 - Section 3.4 of the manual: start-up commands (record, verify and clear).
+- A better name than xc-tool. The directory name is `APP_DIR` in `paths.py`; add the old name to
+  `LEGACY_CACHE_DIRS` so existing device lists move along (the config file would need the same).
 
 ## Development
 
@@ -130,6 +143,8 @@ The end-to-end tests bind local UDP ports; in a sandbox this needs local binding
 | ------------- | ------------------------------------------------------------------ |
 | `protocol.py` | Message parsing, command building and setting validation           |
 | `store.py`    | The device model and its persistence                               |
+| `config.py`   | The configuration file                                             |
+| `paths.py`    | Cache and config locations, migration of the legacy cache          |
 | `net.py`      | UDP sockets and interface enumeration                              |
 | `manager.py`  | Discovery, reply handling, configuration and entry updates (no UI) |
 | `app.py`      | The Textual TUI                                                    |
