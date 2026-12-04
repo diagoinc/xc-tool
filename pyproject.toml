@@ -1,0 +1,30 @@
+[project]
+name = "xc-tool"
+version = "0.1.0"
+description = "Discover and configure Nexmosphere XC UDP controllers"
+authors = [
+    { name = "Mika Raunio", email = "mika@diago.global" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "ifaddr>=0.2.0",
+    "textual>=8.2.8",
+]
+
+[project.scripts]
+xc-tool = "xc_tool:main"
+
+[build-system]
+requires = ["uv_build>=0.13.5,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
