@@ -118,6 +118,7 @@ async def test_config_port_change_updates_entry(env):
 
     assert result.nacks == 0 and result.acks == 4
     assert (dev.port_in, dev.port_out) == (new_in, new_out)
+    assert new_out in mgr.listening_ports  # already when apply_config returns
     assert dev.known == {"PORTIN": str(new_in), "PORTOUT": str(new_out), "TERMINATION": "00"}
     assert not dev.unsaved
     await asyncio.sleep(1.0)  # the simulator applies settings shortly after SAVE!

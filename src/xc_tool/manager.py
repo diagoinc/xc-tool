@@ -424,6 +424,11 @@ class XCManager:
         # new settings such as ID and REQUIREID only take effect once initiated.
         old_ip = dev.ip
         result = ConfigResult(sent=[], ack_mode=dev.known.get("ACK"))
+        # Listen on a new outgoing port before the controller starts using it.
+        if "PORTOUT" in changes and not await self.ensure_listening(int(changes["PORTOUT"])):
+            result.warnings.append(
+                f"cannot listen on port {changes['PORTOUT']}: replies will not reach us"
+            )
         with self.collect(lambda a, m: a[0] == old_ip and m.is_controller) as replies:
             for key in CONFIG_KEYS:
                 if key in changes:
@@ -451,7 +456,6 @@ class XCManager:
             dev.port_in = int(changes["PORTIN"])
         if "PORTOUT" in changes:
             dev.port_out = int(changes["PORTOUT"])
-            self._spawn(self.ensure_listening(dev.port_out))
         if "ID" in changes:
             dev.controller_id = changes["ID"]
         if "REQUIREID" in changes:
