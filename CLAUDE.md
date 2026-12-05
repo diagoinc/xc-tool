@@ -43,9 +43,9 @@ npx prettier --check '*.md'
 ## Tests
 
 - End-to-end tests run `FakeController` (`sim.py`) on loopback: pass
-  `broadcast_targets=lambda: ["127.0.0.1"]` and use `free_ports()`. Don't use port 5000 for a fake
-  controller: the manager always listens there, and with `SO_REUSEPORT` a unicast datagram reaches
-  only one of the sockets.
+  `broadcast_targets=lambda: ["127.0.0.1"]` and `accept_loopback=True` (the manager ignores loopback
+  by default) and use `free_ports()`. Don't use port 5000 for a fake controller: the manager always
+  listens there, and with `SO_REUSEPORT` a unicast datagram reaches only one of the sockets.
 - Keep the simulator in line with what real controllers were seen to do (see above).
 
 ## Checking the UI

@@ -40,7 +40,7 @@ async def env(tmp_path):
         return sim
 
     store = DeviceStore(tmp_path / "devices.json")
-    mgr = XCManager(store, broadcast_targets=lambda: [LOOPBACK])
+    mgr = XCManager(store, broadcast_targets=lambda: [LOOPBACK], accept_loopback=True)
     await mgr.start()
     yield mgr, make_sim
     await mgr.stop()
@@ -266,3 +266,24 @@ async def test_reset_returns_entry_to_defaults(env, factory):
     await asyncio.sleep(1.0)  # let the simulator finish rebooting before teardown
     assert sim.id == ("00:08:DC:75:79:8E" if factory else "LOBBY")
     assert sim.port_in == 5000
+
+
+async def test_ignores_loopback_by_default(tmp_path):
+    port_in, port_out = free_ports(2)
+    sim = FakeController(
+        mac="00:08:DC:75:79:8E",
+        broadcast_addr=LOOPBACK,
+        ip=LOOPBACK,
+        verbose=False,
+        settings={"PORTIN": str(port_in), "PORTOUT": str(port_out)},
+    )
+    await sim.start()
+    mgr = XCManager(DeviceStore(tmp_path / "devices.json"), broadcast_targets=lambda: [LOOPBACK])
+    await mgr.start()
+    try:
+        found = await mgr.discover(send_port=port_in, listen_port=port_out, duration=0.4)
+    finally:
+        await mgr.stop()
+        sim.stop()
+    assert sim.received  # the request went out, but the reply was ignored
+    assert found == [] and len(mgr.store) == 0

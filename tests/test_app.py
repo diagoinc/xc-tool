@@ -44,6 +44,7 @@ async def test_discover_configure_and_reset(tmp_path):
     await sim.start()
     store = DeviceStore(tmp_path / "devices.json")
     app = XCApp(store)
+    app.manager.accept_loopback = True
     app.manager.broadcast_targets = lambda: [LOOPBACK]
     try:
         async with app.run_test(size=(140, 40)) as pilot:
@@ -113,6 +114,7 @@ async def test_discover_configure_and_reset(tmp_path):
 
 async def test_discover_port_inputs_have_fixed_size(tmp_path):
     app = XCApp(DeviceStore(tmp_path / "devices.json"))
+    app.manager.accept_loopback = True
     async with app.run_test(size=(110, 30)) as pilot:
         await pilot.press("o")
         send = app.screen.query_one("#send", Input)
@@ -133,6 +135,7 @@ async def test_config_validation_rejects_bad_input(tmp_path):
     store = DeviceStore(tmp_path / "devices.json")
     store.add(Device(ip=LOOPBACK, controller_id="X"))
     app = XCApp(store)
+    app.manager.accept_loopback = True
     async with app.run_test(size=(140, 40)) as pilot:
         screen = await open_config(app, pilot)
         await pilot.click("#save")
@@ -149,6 +152,7 @@ async def test_require_id_needs_a_known_controller_id(tmp_path):
     store = DeviceStore(tmp_path / "devices.json")
     store.add(Device(ip=LOOPBACK))  # outgoing prefix off: ID unknown
     app = XCApp(store)
+    app.manager.accept_loopback = True
     async with app.run_test(size=(140, 40)) as pilot:
         screen = await open_config(app, pilot)
         screen.query_one("#REQUIREID", Select).value = "YES"
@@ -168,6 +172,7 @@ async def test_destination_ip_input_is_usable(tmp_path, monkeypatch):
     store = DeviceStore(tmp_path / "devices.json")
     store.add(Device(ip="10.0.0.5", controller_id="X"))
     app = XCApp(store)
+    app.manager.accept_loopback = True
     async with app.run_test(size=(120, 40)) as pilot:
         screen = await open_config(app, pilot)
         dest = screen.query_one("#DESTIP", Input)

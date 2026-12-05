@@ -90,8 +90,12 @@ class XCManager:
         on_change: Callable[[], None] | None = None,
         send_termination: bytes = b"",
         broadcast_targets: Callable[[], list[str]] = net.broadcast_targets,
+        accept_loopback: bool = False,
     ) -> None:
         self.store = store
+        # Controllers are never on loopback; only the tests' fake controllers are. Ignoring it
+        # keeps a running tool from picking up the devices of a concurrent test run.
+        self.accept_loopback = accept_loopback
         self.on_log = on_log or (lambda *_: None)
         self.on_change = on_change or (lambda: None)
         self.send_termination = send_termination
@@ -236,6 +240,8 @@ class XCManager:
     # --- Receiving -----------------------------------------------------------------------------
 
     def _on_datagram(self, data: bytes, addr: Addr, local_port: int | None) -> None:
+        if addr[0].startswith("127.") and not self.accept_loopback:
+            return
         if addr[1] == self._sender_port and addr[0] in self._local_ips:
             return  # our own broadcast looped back
         msg = protocol.parse(data)

@@ -36,7 +36,8 @@ that replied in this session, `cached` for known ones that have not (yet) replie
 for ones whose address is unknown after a configuration change.
 
 **Send to** is the controller's incoming port (PORTIN), **Listen on** its outgoing port (PORTOUT).
-The tool always listens on port 5000 and on the outgoing port of every listed controller.
+The tool always listens on port 5000 and on the outgoing port of every listed controller. It ignores
+datagrams from loopback addresses, which only the tests' fake controllers use.
 
 The controller screen shows its details, including runtime and whether it is configured (both
 queried when it opens and after discovery), and the settings this tool has written. Its keys are `c`
