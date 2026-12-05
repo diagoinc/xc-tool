@@ -139,6 +139,9 @@ npx prettier --write '*.md'   # format Markdown (settings in .prettierrc.json)
 ```
 
 The end-to-end tests bind local UDP ports; in a sandbox this needs local binding to be allowed.
+Close xc-tool before running them: some tests use port 5000, which the tool always listens on, and a
+datagram sent to a shared port reaches only one of the sockets. If the tool gets it, it drops it (it
+ignores loopback), and the test fails.
 
 | Module        | Contents                                                           |
 | ------------- | ------------------------------------------------------------------ |
